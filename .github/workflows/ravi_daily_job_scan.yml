@@ -1,0 +1,39 @@
+name: Ravi Daily Job Scan
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+jobs:
+  generate-shortlist:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run daily shortlist generator
+        run: |
+          python ravi_auto_apply_daily30.py \
+            --verbose \
+            --no-open \
+            --output-dir output
+
+      - name: Upload latest job shortlist artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ravi-daily-job-shortlist
+          path: |
+            output/latest/ravi_daily_top30_jobs.csv
+            output/latest/ravi_daily_top30_jobs.txt
+            output/latest/ravi_daily_top30_jobs.json
+          if-no-files-found: error
